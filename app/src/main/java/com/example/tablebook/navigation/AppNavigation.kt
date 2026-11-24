@@ -21,6 +21,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.tablebook.ui.screens.HomeScreen
 import com.example.tablebook.ui.screens.LoginScreen
 import com.example.tablebook.ui.screens.RegisterScreen
+import com.example.tablebook.ui.screens.ReservationDetailsScreen
 import com.example.tablebook.viewmodel.AuthViewModel
 
 @Composable
@@ -83,10 +84,7 @@ fun AppNavigation() {
         }
 
         composable(route = AppRoutes.RESERVATION_DETAILS) {
-            PlaceholderScreen(
-                title = "Reservation Details",
-                message = "Reservation details will be developed in Sprint 3."
-            )
+            ReservationDetailsScreen()
         }
     }
 }
