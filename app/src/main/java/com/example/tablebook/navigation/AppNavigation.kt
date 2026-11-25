@@ -15,6 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -80,11 +82,31 @@ fun AppNavigation() {
         }
 
         composable(route = AppRoutes.HOME) {
-            HomeScreen()
+            HomeScreen(
+                onTimeSlotSelected = { selectedDate, selectedTime ->
+                    navController.navigate(
+                        AppRoutes.reservationDetails(selectedDate, selectedTime)
+                    )
+                }
+            )
         }
 
-        composable(route = AppRoutes.RESERVATION_DETAILS) {
-            ReservationDetailsScreen()
+        composable(
+            route = AppRoutes.RESERVATION_DETAILS_WITH_ARGS,
+            arguments = listOf(
+                navArgument("selectedDate") { type = NavType.StringType },
+                navArgument("selectedTime") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val selectedDate = backStackEntry.arguments?.getString("selectedDate")
+                ?: "Not selected"
+            val selectedTime = backStackEntry.arguments?.getString("selectedTime")
+                ?: "Not selected"
+
+            ReservationDetailsScreen(
+                selectedDate = selectedDate,
+                selectedTime = selectedTime
+            )
         }
     }
 }

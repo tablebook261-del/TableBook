@@ -35,7 +35,7 @@ import java.util.Locale
 import java.util.TimeZone
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(onTimeSlotSelected: (String, String) -> Unit = { _, _ -> }) {
     var selectedDateMillis by remember {
         mutableLongStateOf(getTodayDateMillis())
     }
@@ -122,7 +122,16 @@ fun HomeScreen() {
 
                 TimeSlotItem(
                     time = slot.time,
-                    status = status
+                    status = status,
+                    enabled = !bookingState.isLoading &&
+                        bookingState.errorMessage == null &&
+                        !bookingState.bookedTimes.contains(slot.time),
+                    onClick = {
+                        onTimeSlotSelected(
+                            formatFirestoreDate(selectedDateMillis),
+                            slot.time
+                        )
+                    }
                 )
                 Spacer(modifier = Modifier.height(10.dp))
             }
