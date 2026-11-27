@@ -13,6 +13,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
@@ -21,6 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.tablebook.ui.components.ReservationCard
 import com.example.tablebook.ui.components.ReservationDatePicker
 import com.example.tablebook.ui.components.TimeSlotItem
@@ -41,6 +45,18 @@ fun HomeScreen(onTimeSlotSelected: (String, String) -> Unit = { _, _ -> }) {
     }
     val bookingViewModel: BookingViewModel = viewModel()
     val bookingState by bookingViewModel.screenState.collectAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    // Refresh the signed-in user's reservation whenever Home becomes visible.
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                bookingViewModel.loadMyActiveReservation()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     // Load bookings whenever the selected date changes.
     LaunchedEffect(selectedDateMillis) {
@@ -146,7 +162,11 @@ fun HomeScreen(onTimeSlotSelected: (String, String) -> Unit = { _, _ -> }) {
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            ReservationCard()
+            ReservationCard(
+                reservation = bookingState.myReservation,
+                isLoading = bookingState.isReservationLoading,
+                errorMessage = bookingState.reservationErrorMessage
+            )
         }
     }
 }

@@ -11,7 +11,10 @@ import kotlinx.coroutines.flow.asStateFlow
 data class BookingScreenState(
     val isLoading: Boolean = false,
     val reservations: List<Reservation> = emptyList(),
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val myReservation: Reservation? = null,
+    val isReservationLoading: Boolean = false,
+    val reservationErrorMessage: String? = null
 ) {
     val bookedTimes: Set<String>
         get() = reservations.map { it.time }.toSet()
@@ -33,16 +36,32 @@ class BookingViewModel : ViewModel() {
     val creationState: StateFlow<ReservationCreationState> = _creationState.asStateFlow()
 
     fun loadReservations(date: String) {
-        _screenState.value = BookingScreenState(isLoading = true)
+        _screenState.value = _screenState.value.copy(
+            isLoading = true,
+            errorMessage = null
+        )
 
         repository.getReservationsForDate(date) { reservations, error ->
-            if (error != null) {
-                _screenState.value = BookingScreenState(errorMessage = error)
-            } else {
-                _screenState.value = BookingScreenState(
-                    reservations = reservations ?: emptyList()
-                )
-            }
+            _screenState.value = _screenState.value.copy(
+                isLoading = false,
+                reservations = reservations ?: emptyList(),
+                errorMessage = error
+            )
+        }
+    }
+
+    fun loadMyActiveReservation() {
+        _screenState.value = _screenState.value.copy(
+            isReservationLoading = true,
+            reservationErrorMessage = null
+        )
+
+        repository.getMyActiveReservation { reservation, error ->
+            _screenState.value = _screenState.value.copy(
+                myReservation = reservation,
+                isReservationLoading = false,
+                reservationErrorMessage = error
+            )
         }
     }
 
