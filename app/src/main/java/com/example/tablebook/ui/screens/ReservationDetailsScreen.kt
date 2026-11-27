@@ -11,20 +11,34 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.tablebook.viewmodel.BookingViewModel
 
 @Composable
 fun ReservationDetailsScreen(
     selectedDate: String = "Not selected",
-    selectedTime: String = "Not selected"
+    selectedTime: String = "Not selected",
+    onReservationConfirmed: () -> Unit = {}
 ) {
+    val bookingViewModel: BookingViewModel = viewModel()
+    val creationState by bookingViewModel.creationState.collectAsState()
+
+    LaunchedEffect(creationState.isSuccessful) {
+        if (creationState.isSuccessful) onReservationConfirmed()
+    }
+
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
@@ -74,24 +88,36 @@ fun ReservationDetailsScreen(
                 }
             }
 
+            creationState.errorMessage?.let { message ->
+                Text(
+                    text = message,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+
             Spacer(modifier = Modifier.weight(1f))
 
             Button(
-                onClick = {},
-                enabled = false,
+                onClick = {
+                    bookingViewModel.confirmReservation(selectedDate, selectedTime)
+                },
+                enabled = !creationState.isSubmitting &&
+                    selectedDate != "Not selected" && selectedTime != "Not selected",
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp)
             ) {
-                Text(text = "Confirm Reservation")
+                if (creationState.isSubmitting) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.height(22.dp),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text(text = "Confirm Reservation")
+                }
             }
-
-            Text(
-                text = "Booking confirmation will be available in the next step.",
-                modifier = Modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }

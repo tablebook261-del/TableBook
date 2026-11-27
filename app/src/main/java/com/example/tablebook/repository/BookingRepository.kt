@@ -2,11 +2,13 @@ package com.example.tablebook.repository
 
 import com.example.tablebook.model.Reservation
 import com.example.tablebook.model.ReservationStatus
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 
-// Reads reservation details for the selected date.
+// Handles reading and creating reservations in Firestore.
 class BookingRepository {
     private val firestore = FirebaseFirestore.getInstance()
+    private val firebaseAuth = FirebaseAuth.getInstance()
 
     fun getReservationsForDate(
         date: String,
@@ -44,5 +46,60 @@ class BookingRepository {
                     error.localizedMessage ?: "Could not load reservations. Please try again."
                 )
             }
+    }
+
+    // Creates a reservation only when the slot and the user's active booking are free.
+    fun createReservation(
+        date: String,
+        time: String,
+        onResult: (Boolean, String?) -> Unit
+    ) {
+        val user = firebaseAuth.currentUser
+        if (user == null) {
+            onResult(false, "Please log in before booking a table.")
+            return
+        }
+
+        val reservations = firestore.collection("reservations")
+        val reservationId = "${date}_$time".replace(":", "-").replace("/", "-")
+        val reservationRef = reservations.document(reservationId)
+        val userReservations = reservations.whereEqualTo("userId", user.uid)
+
+        firestore.runTransaction { transaction ->
+            val existingSlot = transaction.get(reservationRef)
+            val userBookings = transaction.get(userReservations)
+
+            if (existingSlot.exists() &&
+                existingSlot.getString("status") == ReservationStatus.CONFIRMED.name
+            ) {
+                throw IllegalStateException("This time slot has already been booked. Please choose another time.")
+            }
+
+            val hasActiveReservation = userBookings.documents.any { document ->
+                document.getString("status") == ReservationStatus.CONFIRMED.name
+            }
+            if (hasActiveReservation) {
+                throw IllegalStateException("You already have an active reservation. Cancel it before booking another table.")
+            }
+
+            val reservation = Reservation(
+                reservationId = reservationId,
+                userId = user.uid,
+                date = date,
+                time = time,
+                status = ReservationStatus.CONFIRMED.name,
+                createdAtMillis = System.currentTimeMillis()
+            )
+
+            transaction.set(reservationRef, reservation)
+            null
+        }.addOnSuccessListener {
+            onResult(true, null)
+        }.addOnFailureListener { error ->
+            onResult(
+                false,
+                error.localizedMessage ?: "Could not confirm your reservation. Please try again."
+            )
+        }
     }
 }

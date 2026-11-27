@@ -105,7 +105,13 @@ fun AppNavigation() {
 
             ReservationDetailsScreen(
                 selectedDate = selectedDate,
-                selectedTime = selectedTime
+                selectedTime = selectedTime,
+                onReservationConfirmed = {
+                    navController.navigate(AppRoutes.HOME) {
+                        popUpTo(AppRoutes.HOME) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
             )
         }
     }

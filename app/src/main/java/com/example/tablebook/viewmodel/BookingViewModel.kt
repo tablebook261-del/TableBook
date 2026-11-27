@@ -17,11 +17,20 @@ data class BookingScreenState(
         get() = reservations.map { it.time }.toSet()
 }
 
+data class ReservationCreationState(
+    val isSubmitting: Boolean = false,
+    val isSuccessful: Boolean = false,
+    val errorMessage: String? = null
+)
+
 class BookingViewModel : ViewModel() {
     private val repository = BookingRepository()
 
     private val _screenState = MutableStateFlow(BookingScreenState())
     val screenState: StateFlow<BookingScreenState> = _screenState.asStateFlow()
+
+    private val _creationState = MutableStateFlow(ReservationCreationState())
+    val creationState: StateFlow<ReservationCreationState> = _creationState.asStateFlow()
 
     fun loadReservations(date: String) {
         _screenState.value = BookingScreenState(isLoading = true)
@@ -34,6 +43,18 @@ class BookingViewModel : ViewModel() {
                     reservations = reservations ?: emptyList()
                 )
             }
+        }
+    }
+
+    fun confirmReservation(date: String, time: String) {
+        if (_creationState.value.isSubmitting) return
+
+        _creationState.value = ReservationCreationState(isSubmitting = true)
+        repository.createReservation(date, time) { success, error ->
+            _creationState.value = ReservationCreationState(
+                isSuccessful = success,
+                errorMessage = error
+            )
         }
     }
 }
