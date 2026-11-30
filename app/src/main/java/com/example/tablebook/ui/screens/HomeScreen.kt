@@ -45,6 +45,7 @@ fun HomeScreen(onTimeSlotSelected: (String, String) -> Unit = { _, _ -> }) {
     }
     val bookingViewModel: BookingViewModel = viewModel()
     val bookingState by bookingViewModel.screenState.collectAsState()
+    val cancellationState by bookingViewModel.cancellationState.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
 
     // Refresh the signed-in user's reservation whenever Home becomes visible.
@@ -165,7 +166,10 @@ fun HomeScreen(onTimeSlotSelected: (String, String) -> Unit = { _, _ -> }) {
             ReservationCard(
                 reservation = bookingState.myReservation,
                 isLoading = bookingState.isReservationLoading,
-                errorMessage = bookingState.reservationErrorMessage
+                errorMessage = bookingState.reservationErrorMessage,
+                isCancelling = cancellationState.isCancelling,
+                cancellationErrorMessage = cancellationState.errorMessage,
+                onCancelClick = bookingViewModel::cancelReservation
             )
         }
     }

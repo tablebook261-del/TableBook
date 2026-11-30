@@ -26,6 +26,12 @@ data class ReservationCreationState(
     val errorMessage: String? = null
 )
 
+data class ReservationCancellationState(
+    val isCancelling: Boolean = false,
+    val isSuccessful: Boolean = false,
+    val errorMessage: String? = null
+)
+
 class BookingViewModel : ViewModel() {
     private val repository = BookingRepository()
 
@@ -35,7 +41,13 @@ class BookingViewModel : ViewModel() {
     private val _creationState = MutableStateFlow(ReservationCreationState())
     val creationState: StateFlow<ReservationCreationState> = _creationState.asStateFlow()
 
+    private val _cancellationState = MutableStateFlow(ReservationCancellationState())
+    val cancellationState: StateFlow<ReservationCancellationState> = _cancellationState.asStateFlow()
+
+    private var lastLoadedDate: String? = null
+
     fun loadReservations(date: String) {
+        lastLoadedDate = date
         _screenState.value = _screenState.value.copy(
             isLoading = true,
             errorMessage = null
@@ -62,6 +74,22 @@ class BookingViewModel : ViewModel() {
                 isReservationLoading = false,
                 reservationErrorMessage = error
             )
+        }
+    }
+
+    fun cancelReservation(reservationId: String) {
+        if (_cancellationState.value.isCancelling) return
+
+        _cancellationState.value = ReservationCancellationState(isCancelling = true)
+        repository.cancelReservation(reservationId) { success, error ->
+            _cancellationState.value = ReservationCancellationState(
+                isSuccessful = success,
+                errorMessage = error
+            )
+            if (success) {
+                loadMyActiveReservation()
+                lastLoadedDate?.let(::loadReservations)
+            }
         }
     }
 

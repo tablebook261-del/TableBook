@@ -154,4 +154,46 @@ class BookingRepository {
                 )
             }
     }
+
+    // Cancels the signed-in user's confirmed reservation in Firestore.
+    fun cancelReservation(
+        reservationId: String,
+        onResult: (Boolean, String?) -> Unit
+    ) {
+        val user = firebaseAuth.currentUser
+        if (user == null) {
+            onResult(false, "Please log in to cancel your reservation.")
+            return
+        }
+
+        val reservationRef = firestore.collection("reservations").document(reservationId)
+        firestore.runTransaction { transaction ->
+            val document = transaction.get(reservationRef)
+            if (!document.exists()) {
+                throw IllegalStateException("This reservation could not be found.")
+            }
+            if (document.getString("userId") != user.uid) {
+                throw SecurityException("You can only cancel your own reservation.")
+            }
+            if (document.getString("status") != ReservationStatus.CONFIRMED.name) {
+                throw IllegalStateException("This reservation is no longer active.")
+            }
+
+            transaction.update(
+                reservationRef,
+                mapOf(
+                    "status" to ReservationStatus.CANCELLED.name,
+                    "cancelledAtMillis" to System.currentTimeMillis()
+                )
+            )
+            null
+        }.addOnSuccessListener {
+            onResult(true, null)
+        }.addOnFailureListener { error ->
+            onResult(
+                false,
+                error.localizedMessage ?: "Could not cancel your reservation. Please try again."
+            )
+        }
+    }
 }

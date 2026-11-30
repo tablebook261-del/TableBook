@@ -9,6 +9,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.Button
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -19,7 +20,10 @@ import com.example.tablebook.model.Reservation
 fun ReservationCard(
     reservation: Reservation?,
     isLoading: Boolean = false,
-    errorMessage: String? = null
+    errorMessage: String? = null,
+    isCancelling: Boolean = false,
+    cancellationErrorMessage: String? = null,
+    onCancelClick: (String) -> Unit = {}
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -78,6 +82,26 @@ fun ReservationCard(
                         text = "Time: ${reservation.time}",
                         style = MaterialTheme.typography.bodyMedium
                     )
+                    cancellationErrorMessage?.let { message ->
+                        Text(
+                            text = message,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                    Button(
+                        onClick = { onCancelClick(reservation.reservationId) },
+                        enabled = !isCancelling,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        if (isCancelling) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.padding(end = 8.dp),
+                                strokeWidth = 2.dp
+                            )
+                        }
+                        Text(text = if (isCancelling) "Cancelling..." else "Cancel Reservation")
+                    }
                 }
             }
         }
