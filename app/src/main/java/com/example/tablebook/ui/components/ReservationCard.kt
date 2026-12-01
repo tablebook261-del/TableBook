@@ -4,13 +4,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Button
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -25,6 +31,8 @@ fun ReservationCard(
     cancellationErrorMessage: String? = null,
     onCancelClick: (String) -> Unit = {}
 ) {
+    var showCancellationDialog by remember { mutableStateOf(false) }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -90,7 +98,7 @@ fun ReservationCard(
                         )
                     }
                     Button(
-                        onClick = { onCancelClick(reservation.reservationId) },
+                        onClick = { showCancellationDialog = true },
                         enabled = !isCancelling,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -105,5 +113,37 @@ fun ReservationCard(
                 }
             }
         }
+    }
+
+    if (showCancellationDialog && reservation != null) {
+        AlertDialog(
+            onDismissRequest = { showCancellationDialog = false },
+            title = {
+                Text(
+                    text = "Cancel reservation?",
+                    style = MaterialTheme.typography.titleLarge
+                )
+            },
+            text = {
+                Text(
+                    text = "Are you sure you want to cancel your reservation for ${reservation.date} at ${reservation.time}? This action cannot be undone."
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showCancellationDialog = false
+                        onCancelClick(reservation.reservationId)
+                    }
+                ) {
+                    Text("Yes, cancel")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCancellationDialog = false }) {
+                    Text("Keep reservation")
+                }
+            }
+        )
     }
 }
