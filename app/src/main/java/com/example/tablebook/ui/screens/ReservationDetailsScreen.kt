@@ -1,5 +1,12 @@
 package com.example.tablebook.ui.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import com.example.tablebook.notifications.showReservationConfirmationNotification
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,9 +41,30 @@ fun ReservationDetailsScreen(
 ) {
     val bookingViewModel: BookingViewModel = viewModel()
     val creationState by bookingViewModel.creationState.collectAsState()
+    val context = LocalContext.current
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            showReservationConfirmationNotification(context, selectedDate, selectedTime)
+        }
+        // The reservation is already saved. Continue even if notifications are declined.
+        onReservationConfirmed()
+    }
 
     LaunchedEffect(creationState.isSuccessful) {
-        if (creationState.isSuccessful) onReservationConfirmed()
+        if (creationState.isSuccessful) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                showReservationConfirmationNotification(context, selectedDate, selectedTime)
+                onReservationConfirmed()
+            }
+        }
     }
 
     Surface(
