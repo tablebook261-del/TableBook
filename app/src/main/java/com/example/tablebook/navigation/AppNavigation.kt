@@ -87,6 +87,13 @@ fun AppNavigation() {
                     navController.navigate(
                         AppRoutes.reservationDetails(selectedDate, selectedTime)
                     )
+                },
+                onLogoutClick = {
+                    authViewModel.logout()
+                    navController.navigate(AppRoutes.LOGIN) {
+                        popUpTo(AppRoutes.HOME) { inclusive = true }
+                        launchSingleTop = true
+                    }
                 }
             )
         }
