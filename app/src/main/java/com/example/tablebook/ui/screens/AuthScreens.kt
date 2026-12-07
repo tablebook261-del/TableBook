@@ -10,7 +10,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -27,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.tablebook.viewmodel.AuthViewModel
@@ -50,30 +55,50 @@ fun LoginScreen(
     AuthPage(title = "Welcome back", subtitle = "Log in to continue to TableBook") {
         OutlinedTextField(
             value = email,
-            onValueChange = { email = it; viewModel.clearError() },
+            onValueChange = {
+                email = it
+                viewModel.clearError()
+            },
             label = { Text("Email address") },
             singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             modifier = Modifier.fillMaxWidth()
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(14.dp))
         OutlinedTextField(
             value = password,
-            onValueChange = { password = it; viewModel.clearError() },
+            onValueChange = {
+                password = it
+                viewModel.clearError()
+            },
             label = { Text("Password") },
-            visualTransformation = PasswordVisualTransformation(),
             singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             modifier = Modifier.fillMaxWidth()
         )
         AuthError(errorMessage)
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(22.dp))
         Button(
             onClick = { viewModel.login(email, password) },
             enabled = !isLoading,
-            modifier = Modifier.fillMaxWidth()
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.fillMaxWidth().height(50.dp)
         ) {
-            if (isLoading) CircularProgressIndicator() else Text("Log in")
+            if (isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.height(22.dp),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Text("Log in", fontWeight = FontWeight.SemiBold)
+            }
         }
-        TextButton(onClick = onRegisterClick, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+        TextButton(
+            onClick = onRegisterClick,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        ) {
             Text("New to TableBook? Create an account")
         }
     }
@@ -99,39 +124,63 @@ fun RegisterScreen(
     AuthPage(title = "Create your account", subtitle = "Sign up to reserve your table") {
         OutlinedTextField(
             value = email,
-            onValueChange = { email = it; viewModel.clearError() },
+            onValueChange = {
+                email = it
+                viewModel.clearError()
+            },
             label = { Text("Email address") },
             singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             modifier = Modifier.fillMaxWidth()
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(14.dp))
         OutlinedTextField(
             value = password,
-            onValueChange = { password = it; viewModel.clearError() },
+            onValueChange = {
+                password = it
+                viewModel.clearError()
+            },
             label = { Text("Password") },
-            visualTransformation = PasswordVisualTransformation(),
             singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             modifier = Modifier.fillMaxWidth()
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(14.dp))
         OutlinedTextField(
             value = confirmPassword,
-            onValueChange = { confirmPassword = it; viewModel.clearError() },
+            onValueChange = {
+                confirmPassword = it
+                viewModel.clearError()
+            },
             label = { Text("Confirm password") },
-            visualTransformation = PasswordVisualTransformation(),
             singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             modifier = Modifier.fillMaxWidth()
         )
         AuthError(errorMessage)
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(22.dp))
         Button(
             onClick = { viewModel.register(email, password, confirmPassword) },
             enabled = !isLoading,
-            modifier = Modifier.fillMaxWidth()
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.fillMaxWidth().height(50.dp)
         ) {
-            if (isLoading) CircularProgressIndicator() else Text("Create account")
+            if (isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.height(22.dp),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Text("Create account", fontWeight = FontWeight.SemiBold)
+            }
         }
-        TextButton(onClick = onLoginClick, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+        TextButton(
+            onClick = onLoginClick,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        ) {
             Text("Already have an account? Log in")
         }
     }
@@ -151,8 +200,9 @@ private fun AuthPage(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 28.dp, vertical = 40.dp),
-            verticalArrangement = Arrangement.Center
+                .padding(horizontal = 24.dp, vertical = 32.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = "TableBook",
@@ -160,19 +210,49 @@ private fun AuthPage(
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold
             )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Your table, made simple",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Spacer(modifier = Modifier.height(28.dp))
-            Text(text = title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(text = subtitle, style = MaterialTheme.typography.bodyLarge)
-            Spacer(modifier = Modifier.height(28.dp))
-            content()
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(22.dp)
+                ) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(24.dp))
+                    content()
+                }
+            }
         }
     }
 }
 
 @Composable
 private fun AuthError(message: String?) {
-    if (message != null) {
+    if (!message.isNullOrBlank()) {
         Spacer(modifier = Modifier.height(12.dp))
         Text(
             text = message,
