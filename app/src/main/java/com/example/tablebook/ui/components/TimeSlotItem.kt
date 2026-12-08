@@ -28,9 +28,13 @@ fun TimeSlotItem(
             .fillMaxWidth()
             .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = if (enabled) {
+                MaterialTheme.colorScheme.surface
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant
+            }
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = if (enabled) 2.dp else 0.dp)
     ) {
         Row(
             modifier = Modifier
@@ -46,13 +50,21 @@ fun TimeSlotItem(
             )
 
             Surface(
-                color = MaterialTheme.colorScheme.secondaryContainer,
+                color = if (status == "Booked" || status == "Unavailable") {
+                    MaterialTheme.colorScheme.errorContainer
+                } else {
+                    MaterialTheme.colorScheme.secondaryContainer
+                },
                 shape = MaterialTheme.shapes.small
             ) {
                 Text(
                     text = status,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    color = if (status == "Booked" || status == "Unavailable") {
+                        MaterialTheme.colorScheme.onErrorContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    },
                     style = MaterialTheme.typography.labelMedium
                 )
             }
