@@ -75,17 +75,24 @@ fun ReservationDetailsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 20.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = "Reservation Details",
-                style = MaterialTheme.typography.headlineMedium,
+                text = "TABLEBOOK",
+                style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold
             )
 
             Text(
-                text = "Review your booking details before confirming your table.",
+                text = "Reservation Details",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                fontWeight = FontWeight.Bold
+            )
+
+            Text(
+                text = "Please review your booking before confirming your table.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -95,25 +102,41 @@ fun ReservationDetailsScreen(
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(18.dp),
+                        .padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
                     Text(
                         text = "Booking Summary",
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
                     )
 
                     DetailRow(label = "Restaurant", value = "TableBook Restaurant")
                     DetailRow(label = "Date", value = selectedDate)
                     DetailRow(label = "Time", value = selectedTime)
-                    DetailRow(label = "Booking", value = "Table reservation")
+                    DetailRow(label = "Booking type", value = "Table reservation")
                 }
+            }
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+            ) {
+                Text(
+                    text = "Your reservation will be saved to your account after confirmation.",
+                    modifier = Modifier.padding(16.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
             }
 
             creationState.errorMessage?.let { message ->
@@ -134,7 +157,7 @@ fun ReservationDetailsScreen(
                     selectedDate != "Not selected" && selectedTime != "Not selected",
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp)
+                    .height(54.dp)
             ) {
                 if (creationState.isSubmitting) {
                     CircularProgressIndicator(
@@ -143,7 +166,11 @@ fun ReservationDetailsScreen(
                         strokeWidth = 2.dp
                     )
                 } else {
-                    Text(text = "Confirm Reservation")
+                    Text(
+                        text = "Confirm Reservation",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
         }
